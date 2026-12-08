@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Subtotal_Cannot_Be_Negative</fullName>
+    <active>true</active>
+    <errorConditionFormula>Subtotal__c &lt; 0</errorConditionFormula>
+    <errorDisplayField>Subtotal__c</errorDisplayField>
+    <errorMessage>Subtotal Cannot Be Negative</errorMessage>
+</ValidationRule>

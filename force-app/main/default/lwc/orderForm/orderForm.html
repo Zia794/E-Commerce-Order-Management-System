@@ -1,0 +1,315 @@
+
+<template>
+  <lightning-card title="Create New Order">
+    <div class="slds-p-around_medium">
+
+      <!-- Loading Spinner -->
+      <template if:true={isSaving}>
+        <div class="slds-box slds-theme_shade slds-m-bottom_medium slds-text-align_center">
+          <div class="slds-is-relative" style="height: 70px;">
+            <lightning-spinner
+              alternative-text="Creating order"
+              size="medium"
+              variant="brand">
+            </lightning-spinner>
+          </div>
+
+          <p class="slds-m-top_small">
+            <strong>Creating order, please wait...</strong>
+          </p>
+        </div>
+      </template>
+
+      <!-- Customer and Contact Selection -->
+      <div class="slds-grid slds-wrap slds-gutters">
+
+        <!-- Customer Dropdown -->
+        <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+          <lightning-combobox
+            name="customer"
+            label="Select Customer"
+            placeholder="Choose an account"
+            options={accountOptions}
+            value={selectedAccountId}
+            onchange={handleAccountChange}
+            disabled={isSaving}>
+          </lightning-combobox>
+        </div>
+
+        <!-- Contact Dropdown -->
+        <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+          <lightning-combobox
+            name="contact"
+            label="Select Contact"
+            placeholder="Choose a contact"
+            options={contactOptions}
+            value={selectedContactId}
+            disabled={isContactDisabled}
+            onchange={handleContactChange}>
+          </lightning-combobox>
+        </div>
+
+      </div>
+
+      <!-- Add Products Section -->
+      <div class="slds-m-top_large">
+
+        <h2 class="slds-text-heading_small slds-m-bottom_medium">
+          Add Products
+        </h2>
+
+        <div class="slds-grid slds-wrap slds-gutters">
+
+          <!-- Product Dropdown -->
+          <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+            <lightning-combobox
+              name="product"
+              label="Select Product"
+              placeholder="Choose a product"
+              options={productOptions}
+              value={selectedProductId}
+              onchange={handleProductChange}
+              disabled={isSaving}>
+            </lightning-combobox>
+          </div>
+
+        </div>
+
+        <!-- Selected Product Details -->
+        <template if:true={selectedProduct}>
+          <div class="slds-box slds-theme_shade slds-m-top_medium">
+
+            <h3 class="slds-text-heading_small slds-m-bottom_medium">
+              Product Details
+            </h3>
+
+            <div class="slds-grid slds-wrap slds-gutters">
+
+              <!-- Product Name -->
+              <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                <p class="slds-text-color_weak slds-text-body_small">
+                  Product Name
+                </p>
+                <p class="slds-text-title_bold">
+                  {selectedProduct.Name}
+                </p>
+              </div>
+
+              <!-- Product Code -->
+              <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                <p class="slds-text-color_weak slds-text-body_small">
+                  Product Code
+                </p>
+                <p class="slds-text-title_bold">
+                  {selectedProduct.Product_Code__c}
+                </p>
+              </div>
+
+              <!-- Product Price -->
+              <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                <p class="slds-text-color_weak slds-text-body_small">
+                  Price
+                </p>
+                <p class="slds-text-title_bold">
+                  <lightning-formatted-number
+                    value={selectedProduct.Price__c}
+                    format-style="currency">
+                  </lightning-formatted-number>
+                </p>
+              </div>
+
+              <!-- Available Stock -->
+              <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                <p class="slds-text-color_weak slds-text-body_small">
+                  Available Stock
+                </p>
+                <p class="slds-text-title_bold">
+                  {selectedProduct.Stock_Quantity__c}
+                </p>
+              </div>
+
+            </div>
+          </div>
+        </template>
+
+        <!-- Quantity and Add to Cart -->
+        <template if:true={selectedProduct}>
+          <div class="slds-grid slds-wrap slds-gutters slds-m-top_medium">
+
+            <!-- Quantity Input -->
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+              <lightning-input
+                type="number"
+                name="quantity"
+                label="Quantity"
+                value={quantity}
+                min="1"
+                max={selectedProduct.Stock_Quantity__c}
+                onchange={handleQuantityChange}
+                disabled={isSaving}>
+              </lightning-input>
+            </div>
+
+            <!-- Add to Cart Button -->
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-align-bottom">
+              <lightning-button
+                label="Add to Cart"
+                variant="brand"
+                icon-name="utility:add"
+                onclick={handleAddToCart}
+                disabled={isAddToCartDisabled}>
+              </lightning-button>
+            </div>
+
+          </div>
+        </template>
+
+      </div>
+
+      <!-- Shopping Cart Section -->
+      <div class="slds-m-top_x-large">
+
+        <h2 class="slds-text-heading_medium slds-m-bottom_medium">
+          Shopping Cart
+        </h2>
+
+        <!-- Empty Cart Message -->
+        <template if:false={hasCartItems}>
+          <div class="slds-box slds-theme_shade slds-text-align_center">
+
+            <lightning-icon
+              icon-name="utility:cart"
+              size="large"
+              alternative-text="Shopping Cart">
+            </lightning-icon>
+
+            <p class="slds-m-top_small">
+              Your cart is empty. Add products to get started.
+            </p>
+
+          </div>
+        </template>
+
+        <!-- Cart Items -->
+        <template if:true={hasCartItems}>
+          <div class="slds-scrollable_x">
+
+            <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <div class="slds-truncate">Product</div>
+                  </th>
+
+                  <th scope="col">
+                    <div class="slds-truncate">Code</div>
+                  </th>
+
+                  <th scope="col">
+                    <div class="slds-truncate">Price</div>
+                  </th>
+
+                  <th scope="col">
+                    <div class="slds-truncate">Qty</div>
+                  </th>
+
+                  <th scope="col">
+                    <div class="slds-truncate">Subtotal</div>
+                  </th>
+
+                  <th scope="col">
+                    <div class="slds-truncate">Action</div>
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <template for:each={cartItems} for:item="item">
+                  <tr key={item.productId}>
+
+                    <td>
+                      <div class="slds-truncate">
+                        {item.name}
+                      </div>
+                    </td>
+
+                    <td>
+                      <div class="slds-truncate">
+                        {item.code}
+                      </div>
+                    </td>
+
+                    <td>
+                      <lightning-formatted-number
+                        value={item.price}
+                        format-style="currency">
+                      </lightning-formatted-number>
+                    </td>
+
+                    <td>{item.quantity}</td>
+
+                    <td>
+                      <lightning-formatted-number
+                        value={item.subtotal}
+                        format-style="currency">
+                      </lightning-formatted-number>
+                    </td>
+
+                    <td>
+                      <lightning-button
+                        label="Remove"
+                        variant="destructive-text"
+                        icon-name="utility:delete"
+                        data-product-id={item.productId}
+                        onclick={handleRemoveFromCart}
+                        disabled={isSaving}>
+                      </lightning-button>
+                    </td>
+
+                  </tr>
+                </template>
+              </tbody>
+
+            </table>
+          </div>
+
+          <!-- Cart Total -->
+          <div class="slds-grid slds-grid_align-end slds-m-top_medium">
+
+            <div class="slds-box slds-theme_shade">
+
+              <p class="slds-text-title_bold">
+                Order Total
+              </p>
+
+              <p class="slds-text-heading_large slds-text-color_success">
+                <lightning-formatted-number
+                  value={cartTotal}
+                  format-style="currency">
+                </lightning-formatted-number>
+              </p>
+
+            </div>
+          </div>
+
+          <!-- Create Order Button -->
+          <div class="slds-m-top_large slds-text-align_right">
+
+            <lightning-button
+              label="Create Order"
+              variant="brand"
+              icon-name="utility:save"
+              onclick={handleCreateOrder}
+              disabled={isCreateOrderDisabled}>
+            </lightning-button>
+
+          </div>
+
+        </template>
+
+      </div>
+
+    </div>
+  </lightning-card>
+</template>

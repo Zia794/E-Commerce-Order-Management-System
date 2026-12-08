@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <brand>
+        <headerColor>#0070D2</headerColor>
+        <logo>ECommerce_Order_Management_Dashboar</logo>
+        <logoVersion>1</logoVersion>
+        <shouldOverrideOrgTheme>false</shouldOverrideOrgTheme>
+    </brand>
+    <description>Application to manage products, orders, inventory, and payments.</description>
+    <formFactors>Small</formFactors>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
+    <label>E-Commerce Order Management</label>
+    <navType>Standard</navType>
+    <tabs>Product__c</tabs>
+    <tabs>Product_Catalog</tabs>
+    <tabs>Order__c</tabs>
+    <tabs>Order_Item__c</tabs>
+    <tabs>Payment__c</tabs>
+    <tabs>Refund__c</tabs>
+    <uiType>Lightning</uiType>
+    <utilityBar>E_Commerce_Order_Management_UtilityBar</utilityBar>
+</CustomApplication>

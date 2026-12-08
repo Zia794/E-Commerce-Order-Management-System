@@ -1,0 +1,124 @@
+
+<template>
+    <lightning-card title="Refund Management" icon-name="standard:payments">
+        <div class="slds-p-around_medium">
+
+            <!-- Loading Spinner -->
+            <template if:true={isLoading}>
+                <div class="slds-box slds-theme_shade slds-m-bottom_medium slds-text-align_center">
+
+                    <div class="slds-is-relative" style="height: 70px;">
+                        <lightning-spinner
+                            alternative-text="Processing refund"
+                            size="medium"
+                            variant="brand">
+                        </lightning-spinner>
+                    </div>
+
+                    <p class="slds-m-top_small">
+                        <strong>Processing refund, please wait...</strong>
+                    </p>
+
+                </div>
+            </template>
+
+            <!-- Payment Selection -->
+            <lightning-combobox
+                label="Select Payment"
+                name="payment"
+                value={selectedPaymentId}
+                options={paymentOptions}
+                onchange={handlePaymentChange}
+                placeholder="Select a refundable payment"
+                disabled={isLoading}>
+            </lightning-combobox>
+
+            <!-- Selected Payment Details -->
+            <template if:true={selectedPayment}>
+                <div class="slds-box slds-m-top_medium">
+                    <p>
+                        <strong>Payment Amount:</strong>
+                        {selectedPayment.paymentAmount}
+                    </p>
+
+                    <p class="slds-m-top_x-small">
+                        <strong>Remaining Refundable Amount:</strong>
+                        {selectedPayment.remainingAmount}
+                    </p>
+                </div>
+            </template>
+
+            <!-- Refund Input Fields: Two Columns -->
+            <div class="slds-grid slds-wrap slds-gutters slds-m-top_medium">
+
+                <!-- Refund Amount -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-input
+                        type="number"
+                        label="Refund Amount"
+                        name="refundAmount"
+                        value={refundAmount}
+                        min="0.01"
+                        step="0.01"
+                        onchange={handleRefundAmountChange}
+                        disabled={isLoading}>
+                    </lightning-input>
+                </div>
+
+                <!-- Refund Date -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-input
+                        type="date"
+                        label="Refund Date"
+                        name="refundDate"
+                        value={refundDate}
+                        onchange={handleRefundDateChange}
+                        disabled={isLoading}>
+                    </lightning-input>
+                </div>
+
+                <!-- Refund Reason -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-top_medium">
+                    <lightning-textarea
+                        label="Refund Reason"
+                        name="refundReason"
+                        value={refundReason}
+                        onchange={handleRefundReasonChange}
+                        disabled={isLoading}>
+                    </lightning-textarea>
+                </div>
+
+                <!-- Refund Reference -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-top_medium">
+                    <lightning-input
+                        type="text"
+                        label="Refund Reference"
+                        name="refundReference"
+                        value={refundReference}
+                        onchange={handleRefundReferenceChange}
+                        disabled={isLoading}>
+                    </lightning-input>
+                </div>
+
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="slds-m-top_medium">
+                <lightning-button
+                    label="Full Refund"
+                    onclick={handleFullRefund}
+                    disabled={isSubmitDisabled}>
+                </lightning-button>
+
+                <lightning-button
+                    label="Create Refund"
+                    variant="brand"
+                    onclick={handleCreateRefund}
+                    disabled={isSubmitDisabled}
+                    class="slds-m-left_small">
+                </lightning-button>
+            </div>
+
+        </div>
+    </lightning-card>
+</template>

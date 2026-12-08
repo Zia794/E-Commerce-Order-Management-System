@@ -1,0 +1,94 @@
+
+<template>
+    <!-- Search, Category Filter and Sorting -->
+    <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_medium">
+
+        <!-- Search Products -->
+        <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+            <lightning-input
+                type="search"
+                label="Search Products"
+                placeholder="Search by product name or code..."
+                onchange={handleSearch}>
+            </lightning-input>
+        </div>
+
+        <!-- Filter by Category -->
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+            <lightning-combobox
+                label="Filter by Category"
+                value={selectedCategory}
+                options={categoryOptions}
+                onchange={handleCategoryChange}>
+            </lightning-combobox>
+        </div>
+
+        <!-- Sort Products -->
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+            <lightning-combobox
+                label="Sort Products"
+                value={selectedSort}
+                options={sortOptions}
+                onchange={handleSortChange}>
+            </lightning-combobox>
+        </div>
+
+    </div>
+
+    <!-- Product Cards -->
+    <div class="slds-grid slds-wrap slds-gutters">
+
+        <template for:each={filteredProducts} for:item="product">
+
+            <div
+                key={product.Id}
+                class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-3 slds-m-vertical_small">
+
+                <article class="slds-card">
+
+                    <!-- Product Card Header -->
+                    <div class="slds-card__header slds-grid">
+                        <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                            <div class="slds-media__body">
+                                <h2 class="slds-card__header-title">
+                                    {product.Name}
+                                </h2>
+                            </div>
+                        </header>
+                    </div>
+
+                    <!-- Product Details -->
+                    <div class="slds-card__body slds-card__body_inner">
+
+                        <p>
+                            <strong>Product Code: </strong>
+                            {product.Product_Code__c}
+                        </p>
+
+                        <p>
+                            <strong>Price: </strong>
+                            ${product.Price__c}
+                        </p>
+
+                        <p>
+                            <strong>Available Stock: </strong>
+                            {product.Stock_Quantity__c}
+                        </p>
+
+                        <p class="slds-text-title_bold">
+                            <strong>Stock Status: </strong>
+                            <span class={product.stockStatusClass}>
+                                {product.stockStatus}
+                            </span>
+                        </p>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </template>
+
+    </div>
+</template>
